@@ -2,13 +2,14 @@
 
 VisionGuide AI is an experimental visual-description aid, not a certified mobility device.
 
-- Image-left, image-centre, and image-right are camera-frame regions only.
-- The app does not estimate physical distance or verify that an object is in the user's walking path.
-- No detection result must be interpreted as proof that a path, crossing, stairway, or road is safe.
+- Object detection is performed by a general-purpose EfficientDet Lite0 model, not a validated mobility hazard detector.
+- The model can miss, misclassify, or delay detection of objects.
+- Camera-image left, centre, and right are image regions only. They are not reliable directions relative to the user's body.
+- The app does not estimate trustworthy physical distance, identify whether an object intersects a walking path, or measure collision risk.
+- It does not establish that a path, crossing, stairway, doorway, or road is clear or safe.
 - Absence of detections never means an area is clear.
-- The current ML Kit base model is not a validated obstacle/hazard detector.
-- Spoken detections can be missed, delayed, or incorrect. A confidence value from a coarse label is not a safety probability.
-- Do not use this build to decide when to cross a road or where to walk.
-- Continue using a white cane, guide dog, mobility training, and assistance from trusted people as appropriate.
+- A confidence score is a model prediction score, not a safety probability.
+- Spoken descriptions can be delayed, incomplete, or incorrect.
+- Do not use this application to decide when to cross a road, where to walk, or whether an obstacle can be passed.
 
-Before accessibility evaluation, test in a controlled setting with a sighted supervisor and collect false-positive and false-negative data. Automated tests do not establish safety.
+Continue using a white cane, guide dog, mobility training, and help from trusted people as appropriate. Evaluate the software only in a controlled environment with a sighted supervisor. Collect false-positive and false-negative data before any supervised accessibility research. Automated tests do not establish safety.
