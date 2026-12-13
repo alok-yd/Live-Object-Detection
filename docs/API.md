@@ -40,3 +40,4 @@ The backend calls Gemini's generateContent REST endpoint with a constrained syst
 ## API documentation
 
 Interactive OpenAPI documentation is available at /docs and its schema at /openapi.json.
+\nThe optional language field accepts en (default) or hi and controls the response language.\n
