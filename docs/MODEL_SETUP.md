@@ -1,27 +1,24 @@
-# Detection model
+# Browser detection model
 
-## Model used by the first MVP
+## Model and runtime
 
-The first MVP uses Google's ML Kit Object Detection and Tracking base model through:
+The active web app uses MediaPipe Tasks Vision for JavaScript and the EfficientDet Lite0 object detector.
 
-```kotlin
-implementation("com.google.mlkit:object-detection:17.0.2")
-```
+- JavaScript package: @mediapipe/tasks-vision, pinned to 1.4.0 in web/app.js.
+- Runtime: matching MediaPipe WebAssembly files from jsDelivr.
+- Model: EfficientDet Lite0 TFLite model from Google's MediaPipe model storage.
+- Running mode: VIDEO, using detectForVideo() with browser video frames.
+- Delegate: the client attempts GPU and falls back to CPU if GPU initialization fails.
+- Display confidence threshold: 40% by default; the user can adjust the display filter in the UI.
 
-It is a real on-device detector, configured for streaming mode with coarse classification. ML Kit documents bounding boxes and tracking IDs across successive video frames. In the live streaming configuration used here, the default is to track the most prominent object in the viewfinder. The API's multiple-object mode can detect up to five objects in a frame for its static-image use case; this app does not enable that mode.
+The library, WebAssembly runtime, and model are downloaded by the browser. The first detector initialization needs internet access. Camera frames are passed to the browser-side detector and are not uploaded to the backend.
 
-## Important label limitation
+## Returned values
 
-The built-in classifier labels objects only as one of five broad categories: fashion goods, food, home goods, places, and plants. It is not a comprehensive everyday-object label set. The UI therefore displays exactly the label returned by the SDK and uses the generic word **Object** when no label is available. The app must not claim that this model reliably detects a person, chair, car, door, curb, stair, or pothole.
+The object detector returns bounding boxes and ranked categories. VisionGuide displays the best category label, confidence score, and its position within the camera image. The left/centre/right regions are simple horizontal image partitions, not measurements of physical direction or distance.
 
-## Future custom model replacement
+## Model limitations
 
-For reliable fine-grained classes, evaluate a licensed mobile detector trained for the target labels (for example, a COCO-compatible model) and test its real precision/recall on representative phone-camera data. A replacement must provide:
+EfficientDet Lite0 is a general object detector. It does not identify every object or mobility hazard. It can miss, misclassify, or delay detections and is not trained or evaluated as a walking-path, road-crossing, stair, curb, pothole, glass, or collision-risk detector. A confidence score is not a safety probability. Empty detections are not evidence that the scene is clear.
 
-- a documented model source, version, and license;
-- verified Android runtime compatibility;
-- preprocessing and output-decoding tests;
-- confidence calibration and false-positive analysis;
-- thermal, latency, and memory measurements on target phones.
-
-Do not add an opaque model binary or claim specific class support without verifying the artifact and its license.
+Before considering a replacement model, verify its licence, label map, browser compatibility, precision/recall, latency, memory use, and performance on representative camera data. Do not claim new classes or safety capabilities without testing.
