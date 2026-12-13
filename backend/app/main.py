@@ -105,7 +105,7 @@ async def describe_scene(payload: DescribeRequest, request: Request) -> Describe
     output_language = "natural, concise Hindi" if payload.language == "hi" else "concise English"
     prompt = (
         f"Respond in {output_language}. Give a short, useful spoken description of these current on-device observations. "
-        "State uncertainty plainly and avoid repeating technical confidence details unless useful.\\n\\n"
+        "State uncertainty plainly and avoid repeating technical confidence details unless useful.\n\n"
         f"{payload.scene_context}"
     )
 
