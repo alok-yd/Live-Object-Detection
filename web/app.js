@@ -448,7 +448,7 @@ function handleVoiceCommand(rawText) {
   if (!text) return;
   $("liveRegion").textContent = "You said: " + rawText;
   showMessage("Heard: “" + rawText + "”");
-  if (text.includes("mute") || text.includes("speech off") || text.includes("stop speaking")) {
+  if (text.includes("mute") || text.includes("speech off") || text.includes("stop speaking") || text.includes("आवाज़ बंद") || text.includes("आवाज बंद") || text.includes("बोलना बंद")) {
     state.speechEnabled = false;
     $("speechToggle").setAttribute("aria-pressed", "false");
     $("speechToggleLabel").textContent = "Speech off";
@@ -456,46 +456,46 @@ function handleVoiceCommand(rawText) {
     showMessage("Speech guidance is off.");
     return;
   }
-  if (text.includes("unmute") || text.includes("speech on") || text.includes("enable speech")) {
+  if (text.includes("unmute") || text.includes("speech on") || text.includes("enable speech") || text.includes("आवाज़ चालू") || text.includes("आवाज चालू") || text.includes("बोलना शुरू")) {
     state.speechEnabled = true;
     $("speechToggle").setAttribute("aria-pressed", "true");
     $("speechToggleLabel").textContent = "Speech on";
     announce(state.language === "hi-IN" ? "आवाज़ में जानकारी चालू है।" : "Speech guidance is on.");
     return;
   }
-  if (text.includes("repeat") || text.includes("again")) {
+  if (text.includes("repeat") || text.includes("again") || text.includes("दोहराओ") || text.includes("दोहराएँ") || text.includes("फिर से बताओ") || text.includes("दोबारा")) {
     announce(sceneDescription());
     return;
   }
-  if (text.includes("left")) {
+  if (text.includes("left") || text.includes("बाईं ओर") || text.includes("बाएं") || text.includes("बायाँ")) {
     announce(describeRegion("left"));
     return;
   }
-  if (text.includes("right")) {
+  if (text.includes("right") || text.includes("दाईं ओर") || text.includes("दाएं") || text.includes("दायाँ")) {
     announce(describeRegion("right"));
     return;
   }
-  if (text.includes("centre") || text.includes("center")) {
+  if (text.includes("centre") || text.includes("center") || text.includes("बीच में") || text.includes("मध्य")) {
     announce(describeRegion("centre"));
     return;
   }
-  if (text.includes("ask ai") || text.includes("ask gemini") || text.includes("explain with ai")) {
+  if (text.includes("ask ai") || text.includes("ask gemini") || text.includes("explain with ai") || text.includes("एआई से पूछो") || text.includes("जेमिनी से पूछो")) {
     askCloudAssistant();
     return;
   }
-  if (text.includes("start camera") || text.includes("camera on")) {
+  if (text.includes("start camera") || text.includes("camera on") || text.includes("कैमरा चालू")) {
     startCamera();
     return;
   }
-  if (text.includes("stop camera") || text.includes("camera off")) {
+  if (text.includes("stop camera") || text.includes("camera off") || text.includes("कैमरा बंद")) {
     stopCamera(true);
     return;
   }
-  if (text.includes("describe") || text.includes("what do you see") || text.includes("what is in front")) {
+  if (text.includes("describe") || text.includes("what do you see") || text.includes("what is in front") || text.includes("वर्णन") || text.includes("क्या दिख रहा") || text.includes("क्या दिखाई दे रहा") || text.includes("दृश्य बताओ")) {
     announce(sceneDescription());
     return;
   }
-  if (text.includes("help")) {
+  if (text.includes("help") || text.includes("मदद") || text.includes("सहायता")) {
     announce(state.language === "hi-IN" ? "आप मुझसे दृश्य का वर्णन करने, कैमरे की छवि के बाएँ, बीच या दाएँ भाग की वस्तुएँ बताने, दोहराने या आवाज़ बंद करने के लिए कह सकते हैं।" : "You can ask me to describe the scene, tell you what is on the left, centre or right side of the camera image, repeat, or mute speech.");
     return;
   }
