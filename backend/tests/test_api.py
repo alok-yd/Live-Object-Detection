@@ -16,6 +16,7 @@ class WebApiTests(unittest.TestCase):
         self.assertEqual(payload["app_mode"], "web")
         self.assertTrue(payload["web_ready"])
         self.assertEqual(payload["video_processing"], "browser")
+        self.assertEqual(response.headers["x-content-type-options"], "nosniff")
 
     def test_homepage_is_served(self):
         response = client.get("/")
