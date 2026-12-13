@@ -5,7 +5,7 @@
 - Android Studio with Android SDK Platform 36 installed
 - JDK 17
 - A physical Android device with a rear camera is recommended
-- Android 6.0 (API 23) or newer
+- Android 7.0 (API 24) or newer
 
 ## Open the Android app
 
