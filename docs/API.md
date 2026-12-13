@@ -1,30 +1,42 @@
 # Backend API
 
-Base URL: the deployed FastAPI service.
+The web application and API are served from the same FastAPI origin.
 
 ## GET /health
 
-Returns service version, whether a Gemini API key and model list are configured, and the configured Gemini model IDs. This is a configuration status endpoint, not a guarantee of model entitlement.
+Returns service version, application mode, whether the web index is present, and whether the optional Gemini service is configured.
+
+Example response:
+
+    {
+      "status": "ok",
+      "version": "1.0.0",
+      "app_mode": "web",
+      "web_ready": true,
+      "assistant_configured": false,
+      "configured_model_count": 0,
+      "video_processing": "browser"
+    }
 
 ## POST /v1/describe
 
+Accepts the current browser detector observations as plain text context. It does not accept images, video, audio, or files.
+
 Request:
 
-```json
-{
-  "scene_context": "Current on-device camera observations: chair (91% label confidence, left image region)."
-}
-```
+    {
+      "scene_context": "{\"source\":\"on-device browser object detector\",\"observations\":[{\"label\":\"person\",\"confidence_percent\":91,\"camera_image_region\":\"Centre image\"}]}"
+    }
 
 Successful response:
 
-```json
-{
-  "text": "A chair appears on the left side of your camera view.",
-  "model": "configured-model-id"
-}
-```
+    {
+      "text": "A person is visible near the centre of the camera image.",
+      "model": "configured-model-id"
+    }
 
-The backend calls Gemini's `generateContent` REST endpoint with a constrained system instruction. Model IDs are supplied through `GEMINI_MODELS`, tried in order, and never hardcoded as assumed-available models.
+The backend calls Gemini's generateContent REST endpoint with a constrained system instruction. Model IDs are supplied through GEMINI_MODELS, tried in order, and never hardcoded as assumed-available models. Requests are rate-limited.
 
-The endpoint accepts text only. It does not accept camera frames, audio, or files.
+## API documentation
+
+Interactive OpenAPI documentation is available at /docs and its schema at /openapi.json.
