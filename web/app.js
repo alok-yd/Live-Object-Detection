@@ -26,6 +26,38 @@ const state = {
   cameraError: ""
 };
 
+
+const HINDI_OBJECT_LABELS = {
+  person: "व्यक्ति", bicycle: "साइकिल", car: "कार", motorcycle: "मोटरसाइकिल",
+  airplane: "हवाई जहाज़", bus: "बस", train: "ट्रेन", truck: "ट्रक", boat: "नाव",
+  "traffic light": "ट्रैफिक लाइट", bench: "बेंच", bird: "पक्षी", cat: "बिल्ली",
+  dog: "कुत्ता", horse: "घोड़ा", sheep: "भेड़", cow: "गाय", elephant: "हाथी",
+  bear: "भालू", zebra: "ज़ेब्रा", giraffe: "जिराफ़", backpack: "बैग",
+  umbrella: "छाता", handbag: "हैंडबैग", suitcase: "सूटकेस", frisbee: "फ्रिस्बी",
+  "sports ball": "गेंद", kite: "पतंग", skateboard: "स्केटबोर्ड", bottle: "बोतल",
+  "wine glass": "गिलास", cup: "कप", fork: "कांटा", knife: "चाकू", spoon: "चम्मच",
+  bowl: "कटोरा", banana: "केला", apple: "सेब", sandwich: "सैंडविच", orange: "संतरा",
+  broccoli: "ब्रोकोली", carrot: "गाजर", "hot dog": "हॉट डॉग", pizza: "पिज़्ज़ा",
+  donut: "डोनट", cake: "केक", chair: "कुर्सी", couch: "सोफ़ा", "potted plant": "गमला",
+  bed: "बिस्तर", "dining table": "खाने की मेज़", toilet: "शौचालय", tv: "टीवी",
+  laptop: "लैपटॉप", mouse: "माउस", remote: "रिमोट", keyboard: "कीबोर्ड",
+  "cell phone": "मोबाइल फ़ोन", microwave: "माइक्रोवेव", oven: "ओवन",
+  toaster: "टोस्टर", sink: "सिंक", refrigerator: "फ्रिज", book: "किताब",
+  clock: "घड़ी", vase: "फूलदान", scissors: "कैंची", "teddy bear": "टेडी बियर",
+  "hair drier": "हेयर ड्रायर", toothbrush: "टूथब्रश"
+};
+
+function spokenLabel(label) {
+  return state.language === "hi-IN" ? (HINDI_OBJECT_LABELS[label.toLowerCase()] || label) : label;
+}
+
+function spokenZone(zone) {
+  if (state.language !== "hi-IN") return zone;
+  if (zone.startsWith("left")) return "कैमरे की छवि के बाईं ओर";
+  if (zone.startsWith("right")) return "कैमरे की छवि के दाईं ओर";
+  return "कैमरे की छवि के बीच में";
+}
+
 const video = $("cameraFeed");
 const canvas = $("overlayCanvas");
 const canvasContext = canvas.getContext("2d");
@@ -71,10 +103,16 @@ function compactZone(zone) {
 
 function sceneDescription(items = state.detections) {
   if (!items.length) {
-    return "I cannot confidently identify any objects in the current camera view. This does not mean the area is clear.";
+    return state.language === "hi-IN"
+      ? "कैमरे की छवि में कोई वस्तु स्पष्ट रूप से पहचान में नहीं आई। इसका मतलब यह नहीं कि रास्ता खाली है।"
+      : "I cannot confidently identify any objects in the current camera view. This does not mean the area is clear.";
   }
-  const parts = items.slice(0, 6).map((item) => item.label + " near the " + item.zone);
+  const parts = items.slice(0, 6).map((item) => spokenLabel(item.label) + " " + spokenZone(item.zone));
   const count = items.length;
+  if (state.language === "hi-IN") {
+    const amount = count === 1 ? "एक वस्तु दिखाई दे रही है" : count + " वस्तुएँ दिखाई दे रही हैं";
+    return "कैमरे की छवि में " + amount + ": " + parts.join("; ") + "। ये स्थितियाँ केवल कैमरे की छवि को दर्शाती हैं।";
+  }
   const prefix = count === 1 ? "I detect one object" : "I detect " + count + " objects";
   return prefix + ": " + parts.join("; ") + ". These positions describe the camera image only.";
 }
@@ -277,7 +315,7 @@ async function startCamera() {
     showMessage("Camera is active. Objects are analysed locally in your browser.", "success");
     updateSceneUI();
     state.animationId = requestAnimationFrame(detectionLoop);
-    announce("VisionGuide is active. I will describe objects recognised in the camera image.");
+    announce(state.language === "hi-IN" ? "VisionGuide सक्रिय है। मैं कैमरे की छवि में पहचानी गई वस्तुओं का वर्णन करूँगा।" : "VisionGuide is active. I will describe objects recognised in the camera image.");
   } catch (error) {
     console.error(error);
     if (state.stream) state.stream.getTracks().forEach((track) => track.stop());
@@ -323,7 +361,7 @@ function stopCamera(announceStop = false) {
   setStatus("Camera is off");
   showMessage("Camera stopped. No more frames are being analysed.");
   updateSceneUI();
-  if (announceStop) announce("Camera stopped.");
+  if (announceStop) announce(state.language === "hi-IN" ? "कैमरा बंद हो गया है।" : "Camera stopped.");
 }
 
 function detectionLoop() {
@@ -355,7 +393,7 @@ function toggleSpeech() {
   $("speechToggle").setAttribute("aria-pressed", String(state.speechEnabled));
   $("speechToggleLabel").textContent = state.speechEnabled ? "Speech on" : "Speech off";
   if (!state.speechEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
-  if (state.speechEnabled) announce("Speech guidance is on.");
+  if (state.speechEnabled) announce(state.language === "hi-IN" ? "आवाज़ में जानकारी चालू है।" : "Speech guidance is on.");
 }
 
 function describeRegion(region) {
@@ -364,6 +402,11 @@ function describeRegion(region) {
     if (region === "right") return item.zone.startsWith("right");
     return item.zone.startsWith("centre");
   });
+  if (state.language === "hi-IN") {
+    const side = region === "left" ? "बाईं ओर" : region === "right" ? "दाईं ओर" : "बीच में";
+    if (!relevant.length) return "कैमरे की छवि के " + side + " अभी कोई वस्तु स्पष्ट रूप से पहचान में नहीं आई। इसका मतलब यह नहीं कि वह क्षेत्र खाली है।";
+    return relevant.map((item) => spokenLabel(item.label) + " " + spokenZone(item.zone)).join("। ") + "।";
+  }
   if (!relevant.length) {
     return "I do not confidently detect an object in the " + region + " side of the camera image right now. This does not mean that area is clear.";
   }
@@ -384,7 +427,7 @@ async function askCloudAssistant() {
     const response = await fetch("/v1/describe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ scene_context: sceneContext() })
+      body: JSON.stringify({ scene_context: sceneContext(), language: state.language === "hi-IN" ? "hi" : "en" })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || "Assistant request failed with HTTP " + response.status + ".");
@@ -416,7 +459,7 @@ function handleVoiceCommand(rawText) {
     state.speechEnabled = true;
     $("speechToggle").setAttribute("aria-pressed", "true");
     $("speechToggleLabel").textContent = "Speech on";
-    announce("Speech guidance is on.");
+    announce(state.language === "hi-IN" ? "आवाज़ में जानकारी चालू है।" : "Speech guidance is on.");
     return;
   }
   if (text.includes("repeat") || text.includes("again")) {
@@ -452,10 +495,10 @@ function handleVoiceCommand(rawText) {
     return;
   }
   if (text.includes("help")) {
-    announce("You can ask me to describe the scene, tell you what is on the left, centre or right side of the camera image, repeat, or mute speech.");
+    announce(state.language === "hi-IN" ? "आप मुझसे दृश्य का वर्णन करने, कैमरे की छवि के बाएँ, बीच या दाएँ भाग की वस्तुएँ बताने, दोहराने या आवाज़ बंद करने के लिए कह सकते हैं।" : "You can ask me to describe the scene, tell you what is on the left, centre or right side of the camera image, repeat, or mute speech.");
     return;
   }
-  announce("I did not recognise that command. Try saying describe the scene, left, right, repeat, or help.");
+  announce(state.language === "hi-IN" ? "मैं यह आदेश समझ नहीं पाया। दृश्य का वर्णन करें, बायाँ, दायाँ, दोहराएँ या मदद कहें।" : "I did not recognise that command. Try saying describe the scene, left, right, repeat, or help.");
 }
 
 function setupSpeechRecognition() {
