@@ -36,6 +36,10 @@ class WebApiTests(unittest.TestCase):
         response = client.post("/v1/describe", json={"scene_context": "x" * 6001})
         self.assertEqual(response.status_code, 422)
 
+    def test_describe_rejects_unsupported_language(self):
+        response = client.post("/v1/describe", json={"scene_context": "{}", "language": "fr"})
+        self.assertEqual(response.status_code, 422)
+
 
 if __name__ == "__main__":
     unittest.main()
