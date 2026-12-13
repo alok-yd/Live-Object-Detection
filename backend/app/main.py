@@ -5,7 +5,7 @@ import threading
 import time
 from collections import defaultdict, deque
 from pathlib import Path
-from typing import Deque
+from typing import Deque, Literal
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
@@ -41,6 +41,7 @@ _rate_lock = threading.Lock()
 
 class DescribeRequest(BaseModel):
     scene_context: str = Field(min_length=1, max_length=6000)
+    language: Literal["en", "hi"] = "en"
 
 
 class DescribeResponse(BaseModel):
