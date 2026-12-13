@@ -25,8 +25,11 @@ Accepts the current browser detector observations as plain text context. It does
 Request:
 
     {
-      "scene_context": "{\"source\":\"on-device browser object detector\",\"observations\":[{\"label\":\"person\",\"confidence_percent\":91,\"camera_image_region\":\"Centre image\"}]}"
+      "scene_context": "{\"source\":\"on-device browser object detector\",\"observations\":[{\"label\":\"person\",\"confidence_percent\":91,\"camera_image_region\":\"Centre image\"}]}",
+      "language": "en"
     }
+
+The optional language field accepts en (default) or hi and controls the response language.
 
 Successful response:
 
@@ -40,4 +43,3 @@ The backend calls Gemini's generateContent REST endpoint with a constrained syst
 ## API documentation
 
 Interactive OpenAPI documentation is available at /docs and its schema at /openapi.json.
-\nThe optional language field accepts en (default) or hi and controls the response language.\n
