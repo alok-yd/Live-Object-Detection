@@ -32,7 +32,6 @@ const canvasContext = canvas.getContext("2d");
 
 function setStatus(message, mode = "neutral") {
   $("statusText").textContent = message;
-  $("sessionStatus")?.classList.remove("active", "loading");
   const status = document.querySelector(".session-status");
   status.classList.toggle("active", mode === "active");
   status.classList.toggle("loading", mode === "loading");
