@@ -340,6 +340,7 @@ async function startCamera() {
 }
 
 function stopCamera(announceStop = false) {
+  if (state.recognition && state.listening) state.recognition.stop();
   state.running = false;
   if (state.animationId !== null) cancelAnimationFrame(state.animationId);
   state.animationId = null;
