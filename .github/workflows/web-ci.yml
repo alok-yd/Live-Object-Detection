@@ -35,6 +35,22 @@ jobs:
         run: node --check web/app.js
       - name: Build Render Docker image
         run: docker build --tag visionguide-web:test .
+      - name: Smoke-test the built container
+        run: |
+          set -e
+          docker run -d --name visionguide-ci -p 8000:8000 visionguide-web:test
+          trap 'docker rm -f visionguide-ci >/dev/null 2>&1 || true' EXIT
+          healthy=0
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:8000/health > /tmp/visionguide-health.json; then
+              healthy=1
+              break
+            fi
+            sleep 1
+          done
+          test "$healthy" -eq 1
+          python -c 'import json; d=json.load(open("/tmp/visionguide-health.json")); assert d["app_mode"] == "web" and d["web_ready"] is True'
+          curl -fsS http://127.0.0.1:8000/ | grep -q "Start camera"
       - name: Verify web app assets
         run: |
           test -s web/index.html
