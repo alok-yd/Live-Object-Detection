@@ -4,20 +4,29 @@ import os
 import threading
 import time
 from collections import defaultdict, deque
+from pathlib import Path
 from typing import Deque
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-APP_VERSION = "0.1.0"
+APP_VERSION = "1.0.0"
 API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 MODEL_NAMES = [name.strip() for name in os.getenv("GEMINI_MODELS", "").split(",") if name.strip()]
 RATE_LIMIT = max(1, int(os.getenv("RATE_LIMIT_PER_MINUTE", "20")))
 ALLOWED_ORIGINS = [value.strip() for value in os.getenv("ALLOWED_ORIGINS", "").split(",") if value.strip()]
+ROOT_DIR = Path(__file__).resolve().parents[2]
+WEB_DIR = ROOT_DIR / "web"
 
-app = FastAPI(title="VisionGuide AI Assistant API", version=APP_VERSION)
+app = FastAPI(
+    title="VisionGuide AI Web",
+    description="Browser-first live visual assistance with optional text-only Gemini explanations.",
+    version=APP_VERSION,
+)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -50,14 +59,26 @@ def enforce_rate_limit(client_key: str) -> None:
         events.append(now)
 
 
+@app.middleware("http")
+async def add_security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Permissions-Policy"] = "camera=(self), microphone=(self), geolocation=()"
+    return response
+
+
 @app.get("/health")
 async def health() -> dict[str, object]:
     return {
         "status": "ok",
         "version": APP_VERSION,
+        "app_mode": "web",
+        "web_ready": (WEB_DIR / "index.html").is_file(),
         "assistant_configured": bool(API_KEY and MODEL_NAMES),
-        "configured_models": MODEL_NAMES,
-        "local_detection_runs_on_device": True,
+        "configured_model_count": len(MODEL_NAMES),
+        "video_processing": "browser",
     }
 
 
@@ -67,7 +88,7 @@ async def describe_scene(payload: DescribeRequest, request: Request) -> Describe
     enforce_rate_limit(client_key)
 
     if not API_KEY:
-        raise HTTPException(status_code=503, detail="Cloud AI is not configured. Local assistance remains available.")
+        raise HTTPException(status_code=503, detail="Cloud AI is not configured. Local browser assistance remains available.")
     if not MODEL_NAMES:
         raise HTTPException(status_code=503, detail="No Gemini models configured. Set GEMINI_MODELS on the backend.")
 
@@ -76,7 +97,8 @@ async def describe_scene(payload: DescribeRequest, request: Request) -> Describe
         "Only describe observations explicitly present in the supplied on-device detector context. "
         "Do not invent objects, distances, motion, hazards, identity, or scene details. "
         "Never say a path is clear or safe, and never instruct the user to cross, turn, or walk. "
-        "Explain that left/centre/right refer to the camera image when relevant. "
+        "Left, centre, and right refer only to regions of the camera image, not the person's body or travel direction. "
+        "An empty detector result is not evidence that an area is clear. "
         "This app supplements established mobility aids and does not replace them."
     )
     prompt = (
@@ -118,3 +140,7 @@ async def describe_scene(payload: DescribeRequest, request: Request) -> Describe
         status_code=502,
         detail="Gemini is temporarily unavailable for the configured models. " + "; ".join(failures[:3]),
     )
+
+
+# Mount the browser application last so API and health routes remain reachable.
+app.mount("/", StaticFiles(directory=str(WEB_DIR), html=True), name="web")
