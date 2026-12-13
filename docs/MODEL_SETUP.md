@@ -8,11 +8,11 @@ The first MVP uses Google's ML Kit Object Detection and Tracking base model thro
 implementation("com.google.mlkit:object-detection:17.0.2")
 ```
 
-It is a real on-device detector, configured for streaming mode with coarse classification. ML Kit documents object boxes, tracking IDs across successive video frames, and up to five detected objects per frame.
+It is a real on-device detector, configured for streaming mode with coarse classification. ML Kit documents bounding boxes and tracking IDs across successive video frames. In the live streaming configuration used here, the default is to track the most prominent object in the viewfinder. The API's multiple-object mode can detect up to five objects in a frame for its static-image use case; this app does not enable that mode.
 
 ## Important label limitation
 
-The base detector's classifier returns broad categories rather than a comprehensive list of everyday object classes. The UI therefore displays exactly the labels returned by the SDK and uses the generic word **Object** when no label is available. The app must not claim that this model reliably detects a person, chair, car, door, curb, stair, or pothole.
+The built-in classifier labels objects only as one of five broad categories: fashion goods, food, home goods, places, and plants. It is not a comprehensive everyday-object label set. The UI therefore displays exactly the label returned by the SDK and uses the generic word **Object** when no label is available. The app must not claim that this model reliably detects a person, chair, car, door, curb, stair, or pothole.
 
 ## Future custom model replacement
 

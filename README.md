@@ -23,14 +23,14 @@ VisionGuide AI uses a phone camera, on-device object detection, and spoken guida
 
 ## Important detection-model limitation
 
-The initial implementation uses ML Kit's bundled base object detector, not a custom YOLO/COCO model. The base classifier returns broad categories and the detector reports up to five objects in a frame. It does **not** promise to recognize specific classes such as people, chairs, cars, doors, stairs, curbs, or potholes. When the SDK does not provide a label, the UI displays the generic label **Object**. See [MODEL_SETUP](docs/MODEL_SETUP.md).
+The initial implementation uses Google's ML Kit base object detector, not a custom YOLO/COCO model. The live streaming configuration is designed to detect and track the most prominent object; its optional classifier returns only five broad categories (fashion goods, food, home goods, places, and plants). It does **not** promise to recognize specific classes such as people, chairs, cars, doors, stairs, curbs, or potholes. When the SDK does not provide a label, the UI displays the generic label **Object**. See [MODEL_SETUP](docs/MODEL_SETUP.md).
 
 ## Architecture
 
 ```mermaid
 flowchart TD
     A[CameraX preview and ImageAnalysis] --> B[ML Kit local object detector]
-    B --> C[Bounding boxes, labels and track IDs]
+    B --> C[Bounding boxes, coarse labels and track IDs]
     C --> D[Scene and camera-image region summary]
     D --> E[Local alert cooldown]
     E --> F[Android TextToSpeech]
