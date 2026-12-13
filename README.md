@@ -57,7 +57,7 @@ render.yaml                  Render Docker service blueprint
 
 1. Open the repository root in Android Studio with JDK 17 and Android SDK Platform 36 installed.
 2. Let Gradle sync and build the `app` run configuration.
-3. Install on a physical Android device (API 23+); a rear camera is recommended.
+3. Install on a physical Android device (API 24+); a rear camera is recommended.
 4. Grant camera permission to start visual assistance. Microphone permission is requested only when you tap **Ask by voice**.
 
 Terminal build (with Gradle 8.13 installed):
