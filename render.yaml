@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: visionguide-assistant
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODELS
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: ""
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "20"
