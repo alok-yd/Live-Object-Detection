@@ -31,11 +31,25 @@ The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Optional Render backend
 
-1. Create a Render Web Service from this repository and use the included `render.yaml`, or create a Docker service using `backend/Dockerfile` with Docker context `backend`.
-2. Set `GEMINI_API_KEY` in Render's environment settings.
-3. Set `GEMINI_MODELS` to a comma-separated list of model IDs currently enabled for your Google AI project, in preferred-to-fallback order.
-4. Set `RATE_LIMIT_PER_MINUTE` to a suitable limit.
-5. Deploy and verify `https://YOUR-SERVICE.onrender.com/health`.
+**Recommended: deploy with the repository's Blueprint.** In Render, create a new Blueprint Instance and select this repository. The committed `render.yaml` uses the root-level `Dockerfile` and the repository root as its Docker build context.
+
+**Manual Docker Web Service settings:**
+
+- Repository: `alok-yd/Live-Object-Detection`
+- Branch: `main`
+- Root Directory: leave blank (repository root)
+- Runtime / Language: `Docker`
+- Dockerfile Path: `./Dockerfile`
+- Docker Context: `.` (repository root)
+
+The root Dockerfile copies the FastAPI service from `backend/`. Alternatively, when using the older `backend/Dockerfile`, keep Root Directory blank and set Dockerfile Path to `backend/Dockerfile` and Docker Context to `backend`.
+
+After creating the service:
+
+1. Set `GEMINI_API_KEY` in Render's environment settings.
+2. Set `GEMINI_MODELS` to a comma-separated list of model IDs currently enabled for your Google AI project, in preferred-to-fallback order.
+3. Set `RATE_LIMIT_PER_MINUTE` to a suitable limit.
+4. Deploy and verify `https://YOUR-SERVICE.onrender.com/health`.
 
 Do not commit a real key. Model availability is checked by actual requests; a configured model name is not a guarantee that the account can use it.
 
