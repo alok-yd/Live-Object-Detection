@@ -1,13 +1,15 @@
-# Privacy
+# Privacy defaults
 
-The MVP is local-first.
+VisionGuide is designed to keep camera processing in the browser.
 
-- Camera frames are processed in memory by CameraX and ML Kit.
-- Frames and raw audio are not recorded or saved by the app.
-- The optional backend receives only a text summary of detector labels, label confidence, and image region when the user taps **Ask cloud AI**.
-- Continuous video/audio streaming to Gemini is not implemented.
-- Gemini credentials exist only in the backend environment.
-- Camera permission is requested when starting assistance. Microphone permission is requested only when voice input is requested.
-- The app does not implement face recognition or identity inference.
+- Camera frames are processed by MediaPipe in the user's browser.
+- The application does not upload live camera frames or store video recordings.
+- The FastAPI backend receives no camera or microphone streams.
+- When the user explicitly selects **Ask AI to explain this scene**, the browser sends a compact text summary of detector labels, confidence values, and camera-image regions to POST /v1/describe.
+- The Gemini API key is stored as a server-side environment variable and is never included in browser JavaScript.
+- The app shell is cached by a same-origin service worker. Detector library, WASM, and model assets are fetched from their configured CDNs.
+- Browser speech synthesis runs through the device/browser voice engine.
+- Browser SpeechRecognition support varies. Depending on the browser and its provider, microphone audio may be processed by a browser/vendor speech service. The app does not send raw microphone audio to this FastAPI service.
+- The app does not request location permission.
 
-For production release, add a clear consent screen, a privacy policy, retention/security review, and a user-accessible cloud-AI off switch before adding image upload or streaming.
+Users should review their browser's camera and microphone permissions and the privacy practices of any speech-recognition provider they choose to use.
