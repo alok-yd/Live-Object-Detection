@@ -15,7 +15,7 @@ The library, WebAssembly runtime, and model are downloaded by the browser. The f
 
 ## Returned values
 
-The object detector returns bounding boxes and ranked categories. VisionGuide displays the best category label, confidence score, and its position within the camera image. The left/centre/right regions are simple horizontal image partitions, not measurements of physical direction or distance.
+The object detector returns bounding boxes and ranked categories. Object Detection Machine displays the best category label, confidence score, and its position within the camera image. The left/centre/right regions are simple horizontal image partitions, not measurements of physical direction or distance.
 
 ## Model limitations
 
