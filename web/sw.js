@@ -10,15 +10,31 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
+    (async () => {
+      const keys = await caches.keys();
+      const hadPreviousAppCache = keys.some(
+        (key) => key.startsWith("visionguide-web-") && key !== CACHE_NAME
+      );
+      await Promise.all(
         keys
           .filter((key) => key !== CACHE_NAME)
           .map((key) => caches.delete(key))
-      )
-    )
+      );
+      await self.clients.claim();
+
+      // Existing tabs may still display the previous cached HTML document.
+      // Reload them once when migrating from an older VisionGuide cache.
+      if (hadPreviousAppCache) {
+        const windows = await self.clients.matchAll({
+          type: "window",
+          includeUncontrolled: true
+        });
+        await Promise.allSettled(
+          windows.map((client) => client.navigate(client.url))
+        );
+      }
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
