@@ -1,6 +1,6 @@
 # Privacy defaults
 
-VisionGuide is designed to keep camera processing in the browser.
+Object Detection Machine is designed to keep camera processing in the browser.
 
 - Camera frames are processed by MediaPipe in the user's browser.
 - The application does not upload live camera frames or store video recordings.
