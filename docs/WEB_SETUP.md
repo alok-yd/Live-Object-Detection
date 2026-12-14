@@ -1,4 +1,4 @@
-# VisionGuide AI — Web setup
+# Object Detection Machine - a vision guide — Web setup
 
 ## Requirements
 
@@ -59,7 +59,7 @@ The frontend checks /health and enables the cloud-assistant button only when the
 ## Verification
 
 - GET /health should return status: ok, app_mode: web, and web_ready: true.
-- Open / and confirm the VisionGuide interface appears.
+- Open / and confirm the Object Detection Machine interface appears.
 - Start the camera and check that object labels and boxes appear.
 - Test the speech toggle and browser voice input if supported.
 - Configure Gemini and test **Ask AI to explain this scene**.
