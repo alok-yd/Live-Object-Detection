@@ -1,7 +1,7 @@
 {
-  "name": "VisionGuide AI — Visual Assistance",
-  "short_name": "VisionGuide",
-  "description": "Live, on-device object detection and spoken scene descriptions.",
+  "name": "Object Detection Machine - a vision guide",
+  "short_name": "Object Detection Machine",
+  "description": "Object Detection Machine - a vision guide. Live, on-device object detection and spoken scene descriptions.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
