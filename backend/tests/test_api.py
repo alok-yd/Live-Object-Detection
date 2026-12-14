@@ -21,7 +21,7 @@ class WebApiTests(unittest.TestCase):
     def test_homepage_is_served(self):
         response = client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("VisionGuide", response.text)
+        self.assertIn("Object Detection Machine - a vision guide", response.text)
         self.assertIn("Start camera", response.text)
 
     def test_static_javascript_is_served(self):
