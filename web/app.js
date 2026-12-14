@@ -315,7 +315,7 @@ async function startCamera() {
     showMessage("Camera is active. Objects are analysed locally in your browser.", "success");
     updateSceneUI();
     state.animationId = requestAnimationFrame(detectionLoop);
-    announce(state.language === "hi-IN" ? "VisionGuide सक्रिय है। मैं कैमरे की छवि में पहचानी गई वस्तुओं का वर्णन करूँगा।" : "VisionGuide is active. I will describe objects recognised in the camera image.");
+    announce(state.language === "hi-IN" ? "Object Detection Machine सक्रिय है। मैं कैमरे की छवि में पहचानी गई वस्तुओं का वर्णन करूँगा।" : "Object Detection Machine is active. I will describe objects recognised in the camera image.");
   } catch (error) {
     console.error(error);
     if (state.stream) state.stream.getTracks().forEach((track) => track.stop());
