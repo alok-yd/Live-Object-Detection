@@ -23,7 +23,7 @@ ROOT_DIR = Path(__file__).resolve().parents[2]
 WEB_DIR = ROOT_DIR / "web"
 
 app = FastAPI(
-    title="VisionGuide AI Web",
+    title="Object Detection Machine - a vision guide",
     description="Browser-first live visual assistance with optional text-only Gemini explanations.",
     version=APP_VERSION,
 )
@@ -94,7 +94,7 @@ async def describe_scene(payload: DescribeRequest, request: Request) -> Describe
         raise HTTPException(status_code=503, detail="No Gemini models configured. Set GEMINI_MODELS on the backend.")
 
     system_instruction = (
-        "You are VisionGuide Assistant, a calm and concise visual-description assistant. "
+        "You are Object Detection Machine, a calm and concise visual-description assistant. "
         "Only describe observations explicitly present in the supplied on-device detector context. "
         "Do not invent objects, distances, motion, hazards, identity, or scene details. "
         "Never say a path is clear or safe, and never instruct the user to cross, turn, or walk. "
