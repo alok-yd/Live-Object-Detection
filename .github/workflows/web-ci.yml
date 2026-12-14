@@ -32,7 +32,9 @@ jobs:
         with:
           node-version: "22"
       - name: Check browser JavaScript syntax
-        run: node --check web/app.js
+        run: |
+          node --check web/app.js
+          node --check web/sw.js
       - name: Build Render Docker image
         run: docker build --tag visionguide-web:test .
       - name: Smoke-test the built container
@@ -50,7 +52,10 @@ jobs:
           done
           test "$healthy" -eq 1
           python -c 'import json; d=json.load(open("/tmp/visionguide-health.json")); assert d["app_mode"] == "web" and d["web_ready"] is True'
-          curl -fsS http://127.0.0.1:8000/ | grep -q "Start camera"
+          curl -fsS http://127.0.0.1:8000/ | grep -q "Object Detection Machine - a vision guide"
+          curl -fsSI http://127.0.0.1:8000/ | grep -qi "Cache-Control: no-cache, no-store, must-revalidate"
+          curl -fsS http://127.0.0.1:8000/manifest.webmanifest | grep -q '"short_name": "Object Detection Machine - a vision guide"'
+          curl -fsS http://127.0.0.1:8000/sw.js | grep -q "object-detection-machine-web-v2"
       - name: Verify web app assets
         run: |
           test -s web/index.html
