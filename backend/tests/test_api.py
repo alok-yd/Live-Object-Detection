@@ -23,6 +23,19 @@ class WebApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("Object Detection Machine - a vision guide", response.text)
         self.assertIn("Start camera", response.text)
+        self.assertEqual(response.headers["cache-control"], "no-cache, no-store, must-revalidate")
+        self.assertNotIn("<strong>VisionGuide</strong>", response.text)
+
+    def test_manifest_uses_requested_application_name(self):
+        response = client.get("/manifest.webmanifest")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('"name": "Object Detection Machine - a vision guide"', response.text)
+        self.assertIn('"short_name": "Object Detection Machine - a vision guide"', response.text)
+
+    def test_service_worker_uses_new_cache_version(self):
+        response = client.get("/sw.js")
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("object-detection-machine-web-v2", response.text)
 
     def test_static_javascript_is_served(self):
         response = client.get("/app.js")
