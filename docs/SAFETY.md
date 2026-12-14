@@ -1,6 +1,6 @@
 # Safety limitations and supervised use
 
-VisionGuide AI is an experimental visual-description aid, not a certified mobility device.
+Object Detection Machine - a vision guide is an experimental visual-description aid, not a certified mobility device.
 
 - Object detection is performed by a general-purpose EfficientDet Lite0 model, not a validated mobility hazard detector.
 - The model can miss, misclassify, or delay detection of objects.
