@@ -1,10 +1,10 @@
-# VisionGuide AI
+# Object Detection Machine - a vision guide
 
 **A browser-first, real-time visual assistance web application for blind and low-vision users.**
 
-VisionGuide AI turns a phone or computer browser into a live visual description interface. The camera stream is processed in the browser using MediaPipe Tasks Vision. Detected object labels, confidence scores, and bounding boxes are shown on screen and can be spoken aloud. An optional FastAPI service can ask Gemini to explain current detector observations in plain language.
+Object Detection Machine - a vision guide turns a phone or computer browser into a live visual description interface. The camera stream is processed in the browser using MediaPipe Tasks Vision. Detected object labels, confidence scores, and bounding boxes are shown on screen and can be spoken aloud. An optional FastAPI service can ask Gemini to explain current detector observations in plain language.
 
-> **Safety notice:** VisionGuide is an experimental visual-description aid, not a certified mobility device. It can miss or mislabel objects. It cannot determine reliable physical distances, verify the user's walking path, detect every hazard, or establish that a road crossing or route is safe. It must not replace a white cane, guide dog, mobility training, or trusted human assistance.
+> **Safety notice:** Object Detection Machine is an experimental visual-description aid, not a certified mobility device. It can miss or mislabel objects. It cannot determine reliable physical distances, verify the user's walking path, detect every hazard, or establish that a road crossing or route is safe. It must not replace a white cane, guide dog, mobility training, or trusted human assistance.
 
 ## Web application features
 
